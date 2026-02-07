@@ -1,0 +1,487 @@
+﻿<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Sevgili sevgilime</title>
+
+    <style>
+        :root {
+            --pink1: #ff758c;
+            --pink2: #ff7eb3;
+        }
+
+        body {
+            margin: 0;
+            height: 100vh;
+            overflow: hidden;
+            background: linear-gradient(135deg,var(--pink1),var(--pink2));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: Arial, sans-serif;
+            color: white;
+            text-align: center;
+        }
+
+        .container {
+            width: min(720px, 92vw);
+            padding: 18px;
+            position: relative;
+        }
+
+        h1 {
+            font-size: clamp(26px,6vw,44px);
+            margin: 10px 0 12px;
+        }
+
+        p {
+            font-size: clamp(16px,4.5vw,20px);
+            line-height: 1.55;
+            margin: 10px auto;
+        }
+
+        .btnRow {
+            display: flex;
+            gap: 12px;
+            justify-content: center;
+            flex-wrap: wrap;
+            margin-top: 18px;
+            position: relative;
+        }
+
+        button {
+            background: white;
+            color: #ff2f78;
+            border: none;
+            padding: 14px 22px;
+            font-size: 18px;
+            border-radius: 999px;
+            cursor: pointer;
+            box-shadow: 0 10px 25px rgba(0,0,0,.2);
+            user-select: none;
+        }
+
+            button:hover {
+                filter: brightness(0.96);
+            }
+
+        .ghost {
+            background: rgba(0,0,0,.18);
+            color: white;
+            border: 1px solid rgba(255,255,255,.25);
+            position: relative;
+        }
+
+        video {
+            width: 100%;
+            max-width: 460px;
+            border-radius: 18px;
+            box-shadow: 0 10px 30px rgba(0,0,0,.35);
+        }
+
+        /* uçan kalpler */
+        .heartFloat {
+            position: fixed;
+            bottom: -24px;
+            opacity: .85;
+            animation: floatUp 6s linear forwards;
+            pointer-events: none;
+        }
+
+        @keyframes floatUp {
+            0% {
+                transform: translateY(0) scale(1);
+                opacity: 1;
+            }
+
+            100% {
+                transform: translateY(-110vh) scale(1.8);
+                opacity: 0;
+            }
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        /* mektup */
+        .letter {
+            background: rgba(255,255,255,.12);
+            border: 1px solid rgba(255,255,255,.25);
+            border-radius: 18px;
+            padding: 18px 16px;
+            box-shadow: 0 10px 30px rgba(0,0,0,.25);
+            backdrop-filter: blur(6px);
+        }
+
+            .letter p {
+                text-align: left;
+                white-space: pre-line;
+                font-size: clamp(16px,4.3vw,20px);
+            }
+
+        /* pixel fx canvas */
+        #fxCanvas {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+        }
+
+        .bigText {
+            font-size: clamp(22px,6vw,44px);
+            font-weight: 700;
+            margin: 10px 0;
+        }
+
+        /* confetti */
+        .confetti {
+            position: fixed;
+            top: -20px;
+            width: 10px;
+            height: 14px;
+            opacity: 0.95;
+            animation: confettiFall 2.6s linear forwards;
+            pointer-events: none;
+        }
+
+        @keyframes confettiFall {
+            0% {
+                transform: translateY(-20px) rotate(0deg);
+            }
+
+            100% {
+                transform: translateY(110vh) rotate(720deg);
+            }
+        }
+
+        /* screen shake */
+        .shake {
+            animation: shake 0.55s ease-in-out;
+        }
+
+        @keyframes shake {
+            0% {
+                transform: translate(0,0) rotate(0deg);
+            }
+
+            10% {
+                transform: translate(-6px, 3px) rotate(-1deg);
+            }
+
+            20% {
+                transform: translate(6px, -3px) rotate(1deg);
+            }
+
+            30% {
+                transform: translate(-6px, 2px) rotate(-1deg);
+            }
+
+            40% {
+                transform: translate(6px, 0px) rotate(1deg);
+            }
+
+            50% {
+                transform: translate(-4px, -2px) rotate(-1deg);
+            }
+
+            60% {
+                transform: translate(4px, 2px) rotate(1deg);
+            }
+
+            70% {
+                transform: translate(-3px, 0px) rotate(-1deg);
+            }
+
+            80% {
+                transform: translate(3px, -2px) rotate(1deg);
+            }
+
+            90% {
+                transform: translate(-2px, 1px) rotate(0deg);
+            }
+
+            100% {
+                transform: translate(0,0) rotate(0deg);
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <canvas id="fxCanvas"></canvas>
+
+    <div class="container" id="app">
+
+        <!-- 1) VIDEO -->
+        <div id="sceneVideo">
+            <h1>💖iyi seyirler askim💖</h1>
+            <p>Hazır mısın? (20 saniye… sonra sürpriz var 😈)</p>
+
+            <video id="video" controls>
+                <source src="video.mp4" type="video/mp4" />
+            </video>
+
+            <p style="opacity:.9;margin-top:12px;">Video bitince otomatik devam edecek ✨</p>
+        </div>
+
+        <!-- 2) SORU -->
+        <div id="sceneQuestion" class="hidden">
+            <h1>🥺 Sevgilim…</h1>
+            <div class="bigText">Yeniden Sevgilim olur musun?</div>
+
+            <div class="btnRow" id="btnRow">
+                <button onclick="yes()">EVET EVET EVET</button>              
+                <button id="defolBtn" class="ghost" onclick="no()">DEFOL</button>
+            </div>
+
+            <p style="opacity:.9;margin-top:14px;">(secimlerini dikkatli yap)</p>
+        </div>
+
+        <!-- 3) EVET SONU -->
+        <div id="sceneYes" class="hidden">
+            <h1>💥💖💥</h1>
+            <p>Bir şeyler oluyor…</p>
+
+            <div id="letterWrap" class="hidden letter">
+                <h1 style="margin-top:0;">Sevgili Sevgilime </h1>
+                <p id="letterText"></p>
+            </div>
+        </div>
+
+        <!-- 4) DEFOL SONU -->
+        <div id="sceneNo" class="hidden">
+            <h1>😶‍🌫️</h1>
+            <div class="bigText">sigaram bitince kalkıcam</div>
+            <p style="opacity:.9;">(o butona basmicaktin)</p>
+        </div>
+
+    </div>
+
+    <!-- MÜZİK -->
+    <audio id="musicYes" src="heart-to-heart.mp3" preload="auto"></audio>
+    <audio id="musicNo" src="pusu.mp3" preload="auto"></audio>
+
+    <script>
+        // uçan kalpler
+        function startFloatingHearts() {
+            setInterval(() => {
+                const h = document.createElement("div");
+                h.className = "heartFloat";
+                h.innerText = ["💖", "💘", "💗", "💞"][Math.floor(Math.random() * 4)];
+                h.style.left = (Math.random() * 100) + "vw";
+                h.style.fontSize = (Math.random() * 18 + 14) + "px";
+                document.body.appendChild(h);
+                setTimeout(() => h.remove(), 6000);
+            }, 450);
+        }
+        startFloatingHearts();
+
+        // sahneler
+        const app = document.getElementById("app");
+        const sceneVideo = document.getElementById("sceneVideo");
+        const sceneQuestion = document.getElementById("sceneQuestion");
+        const sceneYes = document.getElementById("sceneYes");
+        const sceneNo = document.getElementById("sceneNo");
+        const video = document.getElementById("video");
+
+        video.addEventListener("ended", () => {
+            sceneVideo.classList.add("hidden");
+            sceneQuestion.classList.remove("hidden");
+            setupDefolEscape(); // defol kaçma
+        });
+
+        // müzik
+        const musicYes = document.getElementById("musicYes");
+        const musicNo = document.getElementById("musicNo");
+        function stopAllMusic() {
+            [musicYes, musicNo].forEach(a => { a.pause(); a.currentTime = 0; });
+        }
+
+        // canvas pixel kalp havai fişek
+        const canvas = document.getElementById("fxCanvas");
+        const ctx = canvas.getContext("2d");
+        let W, H, dpr;
+        function resize() {
+            dpr = window.devicePixelRatio || 1;
+            W = canvas.clientWidth = window.innerWidth;
+            H = canvas.clientHeight = window.innerHeight;
+            canvas.width = Math.floor(W * dpr);
+            canvas.height = Math.floor(H * dpr);
+            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        }
+        window.addEventListener("resize", resize);
+        resize();
+
+        const particles = [];
+        function rand(a, b) { return a + Math.random() * (b - a); }
+
+        function heartPoints(count) {
+            const pts = [];
+            for (let i = 0; i < count; i++) {
+                const t = (i / count) * Math.PI * 2;
+                const x = 16 * Math.pow(Math.sin(t), 3);
+                const y = 13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t);
+                pts.push({ x, y });
+            }
+            return pts;
+        }
+
+        function explodeHeart() {
+            const cx = W / 2, cy = H * 0.38;
+            const pts = heartPoints(220);
+            const scale = Math.min(W, H) / 40;
+
+            pts.forEach(p => {
+                const x = cx + p.x * scale;
+                const y = cy - p.y * scale;
+
+                const ang = Math.atan2(y - cy, x - cx) + rand(-0.15, 0.15);
+                const spd = rand(2.5, 6.5);
+                particles.push({
+                    x, y,
+                    vx: Math.cos(ang) * spd,
+                    vy: Math.sin(ang) * spd - rand(1.0, 3.0),
+                    g: rand(0.05, 0.12),
+                    life: rand(60, 110),
+                    size: rand(3, 6),
+                    rot: rand(0, Math.PI),
+                    vr: rand(-0.12, 0.12),
+                    col: `rgba(255, ${Math.floor(rand(90, 140))}, ${Math.floor(rand(140, 190))}, 1)`
+                });
+            });
+        }
+
+        function tick() {
+            ctx.clearRect(0, 0, W, H);
+            for (let i = particles.length - 1; i >= 0; i--) {
+                const p = particles[i];
+                p.vy += p.g; p.x += p.vx; p.y += p.vy; p.rot += p.vr; p.life -= 1;
+
+                const alpha = Math.max(0, Math.min(1, p.life / 90));
+                ctx.save();
+                ctx.translate(p.x, p.y);
+                ctx.rotate(p.rot);
+                ctx.fillStyle = p.col.replace(", 1)", `, ${alpha})`);
+                ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size);
+                ctx.restore();
+
+                if (p.life <= 0 || p.x < -50 || p.x > W + 50 || p.y > H + 80) particles.splice(i, 1);
+            }
+            requestAnimationFrame(tick);
+        }
+        tick();
+
+        // confetti
+        function confettiBoom(count = 170) {
+            for (let i = 0; i < count; i++) {
+                const c = document.createElement("div");
+                c.className = "confetti";
+                c.style.left = rand(0, 100) + "vw";
+                c.style.width = rand(6, 12) + "px";
+                c.style.height = rand(8, 16) + "px";
+                c.style.opacity = rand(0.7, 1);
+                c.style.borderRadius = rand(0, 6) + "px";
+                c.style.background = `hsl(${Math.floor(rand(320, 20))}, 90%, 70%)`;
+                c.style.animationDuration = rand(1.8, 3.2) + "s";
+                document.body.appendChild(c);
+                setTimeout(() => c.remove(), 3500);
+            }
+        }
+
+        // screen shake
+        function screenShake() {
+            app.classList.remove("shake");
+            void app.offsetWidth;
+            app.classList.add("shake");
+            setTimeout(() => app.classList.remove("shake"), 650);
+        }
+
+        // DEFOL 3 kez kaçar, 4.'de durur
+        function setupDefolEscape() {
+            const defol = document.getElementById("defolBtn");
+            const row = document.getElementById("btnRow");
+            let kaçmaSayisi = 0;
+
+            function moveBtn() {
+                kaçmaSayisi++;
+
+                if (kaçmaSayisi >= 4) {
+                    defol.style.position = "relative";
+                    defol.style.left = "0";
+                    defol.style.top = "0";
+                    return;
+                }
+
+                const pad = 12;
+                const rect = row.getBoundingClientRect();
+                const bw = defol.offsetWidth;
+                const bh = defol.offsetHeight;
+
+                const x = Math.random() * (rect.width - bw - pad);
+                const y = Math.random() * (rect.height - bh - pad);
+
+                row.style.position = "relative";
+                defol.style.position = "absolute";
+                defol.style.left = x + "px";
+                defol.style.top = y + "px";
+            }
+
+            defol.addEventListener("mouseenter", moveBtn);
+            defol.addEventListener("touchstart", (e) => {
+                e.preventDefault();
+                moveBtn();
+            }, { passive: false });
+
+            setTimeout(moveBtn, 200);
+        }
+
+        // EVET
+        function yes() {
+            stopAllMusic();
+            sceneQuestion.classList.add("hidden");
+            sceneYes.classList.remove("hidden");
+
+            musicYes.volume = 0.85;
+            musicYes.play().catch(() => { });
+
+            screenShake();
+            confettiBoom(190);
+
+            explodeHeart();
+            setTimeout(explodeHeart, 250);
+            setTimeout(explodeHeart, 520);
+
+            const letter =
+                `Çok zor zamanlar yaşadık
+seni çok kırdığım zamanlar oldubunun için çok özür dilerim,ama ayrılık dönemimizde bu kadar kırgınlığa rağmen
+beni sende tutan şeyler vardı. Aşk. Yanındaki tanımsız huzurum, içimde bitmek bilmeyen bir sevgi,
+güzel bir şey olduğunda en çok gözümün aradığı, her hissi birlikte yaşamak istediğim
+ileriye doğru baktığımda gördüğüm tek kişi sendin, bazen ben bile yoktum o gelecekte
+(drama olsun diye araba carpiyodu bana iste hayalimde sen de bana carpan kisiyi buluyodun falan)
+sinirlendiğimde aklıma kötü şeyler geliyo hep doğru ama şöyle bi geriye bakınca seninle yaşadığım en kötü anı bile hiç bir şeyle değiştirmem
+mutluluktan ağlıyorum şu an iyi ki o şansları vermişiz birbirimize iyi ki şu an yanımdasın(hemen öp beni)
+çok da mutluyduk melihim, resmen beraber büyüdük, resmen 17 yaşımsın.
+Her şey için teşekkür ederim sevgilim hayatıma girdiğin ve bana aşkı öğrettiğin için.
+Bana tekrar sorsan “aşkın tanımı ne?” diye…
+Bu sefer “sensin” derim.
+Sana çok Aşığım.`;
+
+            setTimeout(() => {
+                document.getElementById("letterWrap").classList.remove("hidden");
+                document.getElementById("letterText").innerText = letter;
+            }, 1400);
+        }
+
+        // DEFOL
+        function no() {
+            stopAllMusic();
+            sceneQuestion.classList.add("hidden");
+            sceneNo.classList.remove("hidden");
+
+            musicNo.volume = 0.9;
+            musicNo.play().catch(() => { });
+        }
+    </script>
+</body>
+</html>
